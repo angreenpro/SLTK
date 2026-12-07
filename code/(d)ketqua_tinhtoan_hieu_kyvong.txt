@@ -1,0 +1,37 @@
+Gọi X là giá bán trên mỗi mét vuông của một căn nhà (đơn vị: Triệu VNĐ/m²).
+Phân chia hai nhóm dựa trên biến định tính "Loại hình nhà ở":
+- Nhóm 1 (Tổng thể 1): Nhà ngõ, hẻm
+- Nhóm 2 (Tổng thể 2): Nhà mặt phố, mặt tiền
+
+Từ dữ liệu mẫu thu thập được:
+Nhóm 1 (Nhà ngõ, hẻm):
+  - Cỡ mẫu: n1 = 159
+  - Trung bình mẫu: x̄1 = 86.04 Triệu VNĐ/m²
+  - Phương sai mẫu: s1² = 958.60
+  - Độ lệch chuẩn mẫu: s1 = 30.96
+
+Nhóm 2 (Nhà mặt phố, mặt tiền):
+  - Cỡ mẫu: n2 = 33
+  - Trung bình mẫu: x̄2 = 160.60 Triệu VNĐ/m²
+  - Phương sai mẫu: s2² = 14388.10
+  - Độ lệch chuẩn mẫu: s2 = 119.95
+
+Hiệu trung bình mẫu: x̄1 - x̄2 = 86.04 - 160.60 = -74.57
+
+Chọn độ tin cậy là 95%:
+1 - α = 0.95 => α/2 = 0.025
+Vì n1 = 159 ≥ 30 và n2 = 33 ≥ 30, ta sử dụng phân phối chuẩn Z với s1², s2² thay cho σ1², σ2².
+z_{α/2} = z_{0.025} = 1.96
+
+Sai số chuẩn của hiệu trung bình:
+SE = √(958.60/159 + 14388.10/33) = 21.0246
+
+Sai số biên (Margin of Error):
+ε = z_{α/2} × SE (với SE = 21.0246) = 41.21
+
+Khoảng tin cậy 95% cho μ1 - μ2 là:
+(-74.57 - 41.21, -74.57 + 41.21) = (-115.77, -33.36)
+
+Kết luận:
+Với độ tin cậy 95%, hiệu kỳ vọng giá/m² giữa nhóm "Nhà ngõ, hẻm" và nhóm "Nhà mặt phố, mặt tiền" nằm trong khoảng (-115.77, -33.36) Triệu VNĐ/m².
+=> Toàn bộ khoảng tin cậy nằm bên âm (< 0), nên với độ tin cậy 95%, giá/m² trung bình của nhóm "Nhà ngõ, hẻm" THẤP HƠN nhóm "Nhà mặt phố, mặt tiền".

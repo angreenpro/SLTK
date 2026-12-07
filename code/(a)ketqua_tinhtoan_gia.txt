@@ -1,0 +1,11 @@
+Gọi X là giá bán trên mỗi mét vuông của một căn nhà (đơn vị: Triệu VNĐ/m²).
+Mẫu ngẫu nhiên (X1, X2, ..., Xn) với n = 200
+Chọn độ tin cậy 95% => α = 0.05 => α/2 = 0.025
+z_{0.025}= 1.96
+
+Trung bình mẫu: x̄ = 97.95
+Phương sai mẫu: s² = 3899.08
+
+Khoảng tin cậy 95% cho μ là: (x̄ - 1.96 * σ/√n, x̄ + 1.96 * σ/√n)
+= (97.95 - 1.96 * 62.44/√200, 97.95 + 1.96 * 62.44/√200)
+= (89.30, 106.60)

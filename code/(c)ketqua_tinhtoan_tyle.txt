@@ -1,0 +1,25 @@
+Gọi A là biến cố một căn nhà có giấy tờ pháp lý đầy đủ (Đã có sổ đỏ).
+Gọi p là tỷ lệ các căn nhà có giấy tờ pháp lý đầy đủ (đã có sổ) trong toàn bộ tổng thể bất động sản.
+Mẫu ngẫu nhiên (X1, X2, ..., Xn) với kích thước mẫu n = 200
+Số căn nhà có giấy tờ pháp lý trong mẫu: m = 124
+Tỷ lệ mẫu: f = m / n = 124 / 200 = 0.6200 (62.00%)
+
+Chọn độ tin cậy là 95%:
+1 - α = 0.95 => α/2 = 0.025
+z_{0.025} = 1.96
+
+Kiểm tra điều kiện xấp xỉ chuẩn:
+Cỡ mẫu: n = 200 ≥ 30 (thỏa mãn)
+n * f = 124.0 ≥ 5 (thỏa mãn)
+n * (1 - f) = 76.0 ≥ 5 (thỏa mãn)
+Thỏa mãn điều kiện định lý giới hạn trung tâm (phân phối xấp xỉ chuẩn).
+
+Sai số ước lượng:
+ε = z_{0.025} * √( f*(1 - f) / n ) = 0.0673 (6.73%)
+
+Khoảng tin cậy 95% cho tỷ lệ tổng thể p là:
+( f - z_{0.025} * √(f*(1-f)/n) , f + z_{0.025} * √(f*(1-f)/n) ) = (0.5527, 0.6873)
+=> p ∈ (55.27%, 68.73%)
+
+Kết luận:
+Với độ tin cậy 95%, tỷ lệ căn nhà có giấy tờ pháp lý đầy đủ (đã có sổ đỏ) trên thị trường dao động trong khoảng từ 55.27% đến 68.73%.

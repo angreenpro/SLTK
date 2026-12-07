@@ -1,0 +1,344 @@
+% Phần 4 - Nội dung
+% Biên dịch bằng XeLaTeX hoặc LuaLaTeX để hỗ trợ tiếng Việt
+
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{red!70!black},
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  tabsize=4,
+  showstringspaces=false
+}
+
+\begin{document}
+
+\section{Giới thiệu bộ dữ liệu}
+
+\subsection{Bối cảnh và ý nghĩa dữ liệu}
+
+Bộ dữ liệu \texttt{VN\_housing\_sampled.csv} ghi nhận thông tin về các bất động sản nhà ở được rao bán tại Hà Nội, thu thập từ các nền tảng giao dịch bất động sản trực tuyến trong năm 2020.
+
+Bộ dữ liệu gồm \textbf{200 quan sát} (mẫu ngẫu nhiên) và \textbf{12 biến}, phản ánh các đặc điểm cơ bản của mỗi căn nhà: thời gian đăng bán, vị trí, loại hình, tình trạng pháp lý, quy mô và giá bán.
+
+Ý nghĩa thực tiễn: Dữ liệu cho phép phân tích đặc điểm thị trường nhà ở Hà Nội, ước lượng các tham số tổng thể (giá trung bình, phương sai, tỷ lệ pháp lý) và so sánh giá giữa các nhóm loại hình nhà ở khác nhau.
+
+\subsection{Phân loại các biến}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}p{6.5cm}}
+\toprule
+\textbf{Tên biến} & \textbf{Loại biến} & \textbf{Mô tả} \\
+\midrule
+Ngày & Định tính (thứ tự) & Ngày đăng tin rao bán (yyyy-mm-dd) \\ \hline
+Địa chỉ & Định tính (danh nghĩa) & Địa chỉ cụ thể của bất động sản \\ \hline
+Quận & Định tính (danh nghĩa) & Quận/huyện cấp trên (15 quận) \\ \hline
+Huyện & Định tính (danh nghĩa) & Phường/xã thuộc quận \\ \hline
+Loại hình nhà ở & Định tính (danh nghĩa) & Phân loại nhà: Nhà ngõ/hẻm, Nhà mặt phố/mặt tiền, Nhà phố liền kề, Nhà biệt thự \\ \hline
+Giấy tờ pháp lý & Định tính (danh nghĩa) & Tình trạng sổ: Đã có sổ, Đang chờ sổ, Giấy tờ khác \\ \hline
+Số tầng & Định lượng (rời rạc) & Số tầng của căn nhà \\ \hline
+Số phòng ngủ & Định lượng (rời rạc) & Số phòng ngủ \\ \hline
+Diện tích & Định lượng (liên tục) & Diện tích sử dụng (m$^2$) \\ \hline
+Dài & Định lượng (liên tục) & Chiều dài mặt đất (m) \\ \hline
+Rộng & Định lượng (liên tục) & Chiều rộng mặt đất (m) \\ \hline
+Giá/m$^2$ & Định lượng (liên tục) & Giá bán trên mỗi m$^2$ (Triệu VNĐ/m$^2$) \\ 
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tóm lại, bộ dữ liệu có \textbf{6 biến định tính} (Ngày, Địa chỉ, Quận, Huyện, Loại hình nhà ở, Giấy tờ pháp lý) và \textbf{6 biến định lượng} (Số tầng, Số phòng ngủ, Diện tích, Dài, Rộng, Giá/m$^2$).
+
+
+\section{Code tính toán và trình bày kết quả}
+
+Phần mềm sử dụng: \textbf{Python} (thư viện \texttt{pandas}, \texttt{numpy}, \texttt{scipy.stats}).
+
+Dữ liệu: Bộ dữ liệu bất động sản Việt Nam (\texttt{VN\_housing\_sampled.csv}), cỡ mẫu $n = 200$.
+
+%=============================================================
+\subsection*{a. Ước lượng kỳ vọng tổng thể bằng khoảng tin cậy 95\%}
+%=============================================================
+
+\textbf{Biến định lượng:} Giá bán trên mỗi mét vuông (đơn vị: Triệu VNĐ/m$^2$).
+
+\subsubsection*{Công thức sử dụng}
+
+Gọi $X$ là giá bán trên mỗi mét vuông. Giả sử $X \sim N(\mu, \sigma^2)$ với $\mu, \sigma^2$ chưa biết.
+
+Khoảng tin cậy $100(1-\alpha)\%$ cho $\mu$:
+\[
+\left(\bar{x} - z_{\alpha/2} \cdot \frac{s}{\sqrt{n}},\;\; \bar{x} + z_{\alpha/2} \cdot \frac{s}{\sqrt{n}}\right)
+\]
+
+\textbf{Điều kiện áp dụng:}
+\begin{itemize}
+  \item $X$ có phân phối chuẩn, hoặc cỡ mẫu $n \geq 30$ (theo định lý giới hạn trung tâm).
+  \item Khi $n$ lớn ($n \geq 30$), dùng phân phối $Z$ với $s$ thay cho $\sigma$.
+\end{itemize}
+
+\subsubsection*{Code Python}
+
+\begin{lstlisting}
+import pandas as pd
+import numpy as np
+import scipy.stats as st
+import re
+
+df = pd.read_csv('VN_housing_sampled.csv')
+
+def parse_price(val):
+    if pd.isna(val):
+        return np.nan
+    val = str(val).lower().strip().replace(',', '.')
+    match = re.search(r'([0-9]+\.?[0-9]*)', val)
+    if not match:
+        return np.nan
+    num = float(match.group(1))
+    if 'ty' in val:
+        num *= 1000
+    return num
+
+df['Price'] = df['Gia/m2'].apply(parse_price)
+data = df['Price'].dropna()
+
+n = len(data)
+mean = np.mean(data)
+std_dev = np.std(data, ddof=1)
+s_squared = std_dev ** 2
+
+z_alpha_2 = 1.96
+margin_error = z_alpha_2 * (std_dev / np.sqrt(n))
+ci_lower = mean - margin_error
+ci_upper = mean + margin_error
+\end{lstlisting}
+
+\subsubsection*{Kết quả tính toán}
+
+\begin{itemize}
+  \item Cỡ mẫu: $n = 200$
+  \item Trung bình mẫu: $\bar{x} = \frac{\sum X_i}{n} = 97{,}95$
+  \item Phương sai mẫu: $s^2 = \frac{\sum (X_i - \bar{x})^2}{n-1} = 3899{,}08$
+  \item Độ tin cậy: $1 - \alpha = 0{,}95 \Rightarrow \alpha = 0{,}05 \Rightarrow z_{\alpha/2} = z_{0{,}025} = 1{,}96$
+\end{itemize}
+
+Khoảng tin cậy 95\% cho $\mu$:
+\[
+\left(97{,}95 - 1{,}96 \cdot \frac{62{,}44}{\sqrt{200}},\;\; 97{,}95 + 1{,}96 \cdot \frac{62{,}44}{\sqrt{200}}\right) = (89{,}30;\; 106{,}60)
+\]
+
+\subsubsection*{Diễn giải}
+
+Với độ tin cậy 95\%, kỳ vọng giá bán trên mỗi m$^2$ của tổng thể bất động sản nằm trong khoảng từ \textbf{89,30} đến \textbf{106,60} Triệu VNĐ/m$^2$. Nghĩa là nếu lặp lại quá trình lấy mẫu nhiều lần, khoảng 95\% các khoảng tin cậy được xây dựng sẽ chứa giá trị $\mu$ thực.
+
+%=============================================================
+\subsection*{b. Ước lượng phương sai tổng thể bằng khoảng tin cậy 95\%}
+%=============================================================
+
+\textbf{Biến định lượng:} Giá bán trên mỗi mét vuông (Triệu VNĐ/m$^2$).
+
+\subsubsection*{Công thức sử dụng}
+
+Giả sử $X \sim N(\mu, \sigma^2)$. Khoảng tin cậy $100(1-\alpha)\%$ cho $\sigma^2$:
+\[
+\left(\frac{(n-1) s^2}{\chi^2_{\alpha/2;\, n-1}},\;\; \frac{(n-1) s^2}{\chi^2_{1-\alpha/2;\, n-1}}\right)
+\]
+
+\textbf{Điều kiện áp dụng:}
+\begin{itemize}
+  \item $X$ phải có phân phối chuẩn (yêu cầu bắt buộc, không thể thay thế bằng CLT).
+  \item Sử dụng phân phối $\chi^2$ (Chi-bình phương) với $n-1$ bậc tự do.
+\end{itemize}
+
+\subsubsection*{Code Python}
+
+\begin{lstlisting}
+n = len(data)
+mean = np.mean(data)
+s_squared = np.var(data, ddof=1)
+s = np.std(data, ddof=1)
+df_freedom = n - 1
+
+alpha = 0.05
+chi2_alpha_2 = st.chi2.ppf(1 - 0.025, df=df_freedom)
+chi2_1_minus_alpha_2 = st.chi2.ppf(0.025, df=df_freedom)
+
+ci_var_lower = (df_freedom * s_squared) / chi2_alpha_2
+ci_var_upper = (df_freedom * s_squared) / chi2_1_minus_alpha_2
+ci_std_lower = np.sqrt(ci_var_lower)
+ci_std_upper = np.sqrt(ci_var_upper)
+\end{lstlisting}
+
+\subsubsection*{Kết quả tính toán}
+
+\begin{itemize}
+  \item Cỡ mẫu: $n = 200$, bậc tự do: $df = n - 1 = 199$
+  \item Phương sai mẫu: $s^2 = 3899{,}08$, độ lệch chuẩn mẫu: $s = 62{,}44$
+  \item Giá trị tới hạn: $\chi^2_{0{,}025;\,199} \approx 239{,}96$; \quad $\chi^2_{0{,}975;\,199} \approx 161{,}83$
+\end{itemize}
+
+Khoảng tin cậy 95\% cho $\sigma^2$:
+\[
+\left(\frac{199 \times 3899{,}08}{239{,}96},\;\; \frac{199 \times 3899{,}08}{161{,}83}\right) = (3233{,}53;\; 4794{,}76)
+\]
+
+Khoảng tin cậy 95\% cho $\sigma$:
+\[
+\left(\sqrt{3233{,}53},\;\; \sqrt{4794{,}76}\right) = (56{,}86;\; 69{,}24)
+\]
+
+\subsubsection*{Diễn giải}
+
+Với độ tin cậy 95\%, phương sai tổng thể của giá nhà/m$^2$ dao động trong khoảng $(3233{,}53;\; 4794{,}76)$ (Triệu VNĐ/m$^2$)$^2$, tương đương độ lệch chuẩn tổng thể từ \textbf{56,86} đến \textbf{69,24} Triệu VNĐ/m$^2$. Điều này cho thấy mức độ phân tán giá nhà trên thị trường là khá lớn.
+
+%=============================================================
+\subsection*{c. Ước lượng tỷ lệ tổng thể bằng khoảng tin cậy 95\%}
+%=============================================================
+
+\textbf{Biến định tính nhị phân:} Giấy tờ pháp lý (1: Đã có sổ đỏ; 0: Chưa có sổ).
+
+\subsubsection*{Công thức sử dụng}
+
+Gọi $p$ là tỷ lệ tổng thể, $f = m/n$ là tỷ lệ mẫu. Khoảng tin cậy $100(1-\alpha)\%$ cho $p$:
+\[
+\left(f - z_{\alpha/2} \sqrt{\frac{f(1-f)}{n}},\;\; f + z_{\alpha/2} \sqrt{\frac{f(1-f)}{n}}\right)
+\]
+
+\textbf{Điều kiện áp dụng:}
+\begin{itemize}
+  \item $n \geq 30$
+  \item $n \cdot f \geq 5$ và $n \cdot (1 - f) \geq 5$ (xấp xỉ chuẩn theo CLT).
+\end{itemize}
+
+\subsubsection*{Code Python}
+
+\begin{lstlisting}
+df['Has_Legal_Paper'] = df['Giay to phap ly'].apply(parse_legal_status)
+n = len(df)
+m = int(df['Has_Legal_Paper'].sum())
+f = m / n
+
+z_alpha_2 = st.norm.ppf(1 - 0.025)  # 1.96
+standard_error = np.sqrt(f * (1 - f) / n)
+margin_error = z_alpha_2 * standard_error
+ci_lower = f - margin_error
+ci_upper = f + margin_error
+\end{lstlisting}
+
+\subsubsection*{Kết quả tính toán}
+
+\begin{itemize}
+  \item Cỡ mẫu: $n = 200$, số căn có sổ: $m = 124$
+  \item Tỷ lệ mẫu: $f = 124/200 = 0{,}62$ (62\%)
+  \item Kiểm tra điều kiện: $n = 200 \geq 30$; \quad $nf = 124 \geq 5$; \quad $n(1-f) = 76 \geq 5$ $\Rightarrow$ thỏa mãn.
+\end{itemize}
+
+Sai số ước lượng:
+\[
+\varepsilon = 1{,}96 \times \sqrt{\frac{0{,}62 \times 0{,}38}{200}} = 1{,}96 \times 0{,}0343 = 0{,}0673
+\]
+
+Khoảng tin cậy 95\% cho $p$:
+\[
+(0{,}62 - 0{,}0673;\;\; 0{,}62 + 0{,}0673) = (0{,}5527;\; 0{,}6873)
+\]
+\[
+\Rightarrow p \in (55{,}27\%;\; 68{,}73\%)
+\]
+
+\subsubsection*{Diễn giải}
+
+Với độ tin cậy 95\%, tỷ lệ căn nhà có giấy tờ pháp lý đầy đủ (đã có sổ đỏ) trên thị trường dao động trong khoảng từ \textbf{55,27\%} đến \textbf{68,73\%}. Tức là phần lớn bất động sản trên thị trường đã có pháp lý rõ ràng, nhưng vẫn còn một tỷ lệ đáng kể (khoảng 31--45\%) chưa hoàn thiện thủ tục pháp lý.
+
+%=============================================================
+\subsection*{d. Ước lượng hiệu kỳ vọng $\mu_1 - \mu_2$ bằng khoảng tin cậy 95\%}
+%=============================================================
+
+\textbf{Hai nhóm dựa trên biến định tính ``Loại hình nhà ở'':}
+\begin{itemize}
+  \item Nhóm 1 (Tổng thể 1): Nhà ngõ, hẻm
+  \item Nhóm 2 (Tổng thể 2): Nhà mặt phố, mặt tiền
+\end{itemize}
+
+\textbf{Biến định lượng so sánh:} Giá bán trên mỗi m$^2$ (Triệu VNĐ/m$^2$).
+
+\subsubsection*{Công thức sử dụng}
+
+Giả sử $X_1 \sim N(\mu_1, \sigma_1^2)$ và $X_2 \sim N(\mu_2, \sigma_2^2)$, hai mẫu độc lập, $\sigma_1^2 \neq \sigma_2^2$ (chưa biết).
+
+Khoảng tin cậy $100(1-\alpha)\%$ cho $\mu_1 - \mu_2$:
+\[
+(\bar{x}_1 - \bar{x}_2) \pm z_{\alpha/2} \cdot \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}
+\]
+
+\textbf{Điều kiện áp dụng:}
+\begin{itemize}
+  \item Hai mẫu độc lập.
+  \item $n_1 \geq 30$ và $n_2 \geq 30$ (theo CLT, dùng xấp xỉ $Z$ với $s_1^2, s_2^2$ thay cho $\sigma_1^2, \sigma_2^2$).
+\end{itemize}
+
+\subsubsection*{Code Python}
+
+\begin{lstlisting}
+data1 = df[df['Loai hinh nha o'] == 'Nha ngo, hem']['Price'].dropna()
+data2 = df[df['Loai hinh nha o'] == 'Nha mat pho, mat tien']['Price'].dropna()
+
+n1, n2 = len(data1), len(data2)
+mean1, mean2 = np.mean(data1), np.mean(data2)
+s1_sq = np.var(data1, ddof=1)
+s2_sq = np.var(data2, ddof=1)
+diff_mean = mean1 - mean2
+
+z_alpha_2 = st.norm.ppf(1 - 0.025)  # 1.96
+se_diff = np.sqrt(s1_sq / n1 + s2_sq / n2)
+margin_error = z_alpha_2 * se_diff
+ci_lower = diff_mean - margin_error
+ci_upper = diff_mean + margin_error
+\end{lstlisting}
+
+\subsubsection*{Kết quả tính toán}
+
+\begin{itemize}
+  \item Nhóm 1 (Nhà ngõ, hẻm): $n_1 = 159$, $\bar{x}_1 = 86{,}04$, $s_1^2 = 958{,}60$, $s_1 = 30{,}96$
+  \item Nhóm 2 (Nhà mặt phố): $n_2 = 33$, $\bar{x}_2 = 160{,}60$, $s_2^2 = 14388{,}10$, $s_2 = 119{,}95$
+  \item Hiệu trung bình mẫu: $\bar{x}_1 - \bar{x}_2 = 86{,}04 - 160{,}60 = -74{,}57$
+  \item Điều kiện: $n_1 = 159 \geq 30$, $n_2 = 33 \geq 30$ $\Rightarrow$ dùng phân phối $Z$.
+\end{itemize}
+
+Sai số chuẩn của hiệu trung bình:
+\[
+SE = \sqrt{\frac{958{,}60}{159} + \frac{14388{,}10}{33}} = \sqrt{6{,}0289 + 436{,}0030} = 21{,}0246
+\]
+
+Sai số biên:
+\[
+\varepsilon = 1{,}96 \times 21{,}0246 = 41{,}21
+\]
+
+Khoảng tin cậy 95\% cho $\mu_1 - \mu_2$:
+\[
+-74{,}57 \pm 41{,}21 = (-115{,}77;\; -33{,}36)
+\]
+
+\subsubsection*{Diễn giải}
+
+Với độ tin cậy 95\%, hiệu kỳ vọng giá/m$^2$ giữa nhóm ``Nhà ngõ, hẻm'' và nhóm ``Nhà mặt phố, mặt tiền'' nằm trong khoảng $(-115{,}77;\; -33{,}36)$ Triệu VNĐ/m$^2$.
+
+Toàn bộ khoảng tin cậy nằm bên âm ($< 0$), do đó với độ tin cậy 95\%, giá/m$^2$ trung bình của nhóm ``Nhà ngõ, hẻm'' \textbf{thấp hơn} nhóm ``Nhà mặt phố, mặt tiền''. Cụ thể, nhà mặt phố có giá trung bình cao hơn nhà ngõ hẻm từ 33,36 đến 115,77 Triệu VNĐ/m$^2$.
+
+\end{document}
+

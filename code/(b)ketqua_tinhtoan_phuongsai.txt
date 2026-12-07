@@ -1,0 +1,23 @@
+Gọi X là giá bán trên mỗi mét vuông của một căn nhà (đơn vị: Triệu VNĐ/m²).
+Ta có mẫu ngẫu nhiên (X1, X2, ..., Xn) với n = 200
+Chọn độ tin cậy là 95%:
+1 - α = 0.95 => α/2 = 0.025; 1 - α/2 = 0.975
+Bậc tự do: df = n - 1 = 200 - 1 = 199
+
+Trung bình mẫu: x̄ = 97.95
+Phương sai mẫu: s² = 3899.08
+Độ lệch chuẩn mẫu: s = 62.44
+
+Sử dụng phân phối Chi-bình phương:
+χ²_{0.025; 199} ≈ 239.96
+χ²_{0.975; 199} ≈ 161.83
+
+Khoảng tin cậy 95% cho phương sai tổng thể σ² là:
+( (n - 1)s²/ χ²_{0.025; n-1} , (n - 1)s² / χ²_{0.975; n-1} ) = (3233.53, 4794.76)
+
+Khoảng tin cậy 95% cho độ lệch chuẩn tổng thể σ là:
+= (√3233.53, √4794.76) = (56.86, 69.24)
+
+Kết luận:
+Với độ tin cậy 95%, phương sai tổng thể của giá nhà trên mỗi m² dao động trong khoảng từ 3233.53 đến 4794.76 (Triệu VNĐ/m²)².
+(Tương đương độ lệch chuẩn tổng thể dao động trong khoảng từ 56.86 đến 69.24 Triệu VNĐ/m²).
